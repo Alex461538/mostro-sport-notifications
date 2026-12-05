@@ -54,6 +54,24 @@ def send_email_message(sender, to, subject, message_text):
 
 def create_app():
     app = Flask(__name__)
+    allowed_origins = [
+        origin.strip()
+        for origin in os.environ.get(
+            'CORS_ALLOWED_ORIGINS',
+            'http://localhost:5173,http://localhost:8181'
+        ).split(',')
+        if origin.strip()
+    ]
+
+    @app.after_request
+    def add_cors_headers(response):
+        origin = request.headers.get('Origin')
+        if origin in allowed_origins:
+            response.headers['Access-Control-Allow-Origin'] = origin
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+            response.headers.add('Vary', 'Origin')
+        return response
 
     @app.get('/health')
     def health():
